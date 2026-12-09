@@ -137,8 +137,13 @@ export class Slider extends SliderBase
         const positionRatio = x / (this.bg?.width || 1);
         const rawValue = this.min + (positionRatio * (this.max - this.min));
 
-        // Snap the raw value to the nearest step
-        this.value = Math.round(rawValue / this.step) * this.step;
+        // Snap the raw value to the nearest step. Steps count from `min` (min, min + step, ...),
+        // and the result is rounded to the decimals of `step` and `min` so that
+        // 3 * 0.1 gives 0.3 rather than 0.30000000000000004.
+        const steps = Math.round((rawValue - this.min) / this.step);
+        const decimals = Math.max(decimalPlaces(this.step), decimalPlaces(this.min));
+
+        this.value = Number((this.min + (steps * this.step)).toFixed(decimals));
     }
 
     protected override change()
@@ -212,4 +217,20 @@ export class Slider extends SliderBase
         super.setSize(value, height);
         this.updateSlider();
     }
+}
+
+/**
+ * Number of decimal places needed to write a number exactly, e.g. 0.25 -> 2, 1e-7 -> 7.
+ * @param value - The number to measure.
+ */
+function decimalPlaces(value: number): number
+{
+    let places = 0;
+
+    while (places < 20 && Math.round(value * (10 ** places)) / (10 ** places) !== value)
+    {
+        places++;
+    }
+
+    return places;
 }
