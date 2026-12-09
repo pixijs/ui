@@ -134,6 +134,31 @@ describe('Slider', () =>
         expect(slider.value % 25).toBe(0);
     });
 
+    it('counts steps from min when snapping', () =>
+    {
+        const slider = makeSlider({ min: 0.5, max: 10.5, step: 1, value: 5.5 });
+
+        dragTo(slider, 0);
+        expect(slider.value).toBe(0.5);
+
+        dragTo(slider, 20);
+        expect(slider.value).toBe(1.5);
+
+        dragTo(slider, 95);
+        expect(slider.value).toBe(5.5);
+    });
+
+    it('snaps decimal steps without floating-point noise', () =>
+    {
+        const slider = makeSlider({ min: 0, max: 1, step: 0.1, value: 0.5 });
+
+        dragTo(slider, 60);
+        expect(slider.value).toBe(0.3);
+
+        dragTo(slider, 140);
+        expect(slider.value).toBe(0.7);
+    });
+
     it('emits onChange when the drag ends', () =>
     {
         const slider = makeSlider();
