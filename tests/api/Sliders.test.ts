@@ -233,6 +233,24 @@ describe('DoubleSlider', () =>
         expect(slider.value2).toBe(80);
     });
 
+    it('preserves a negative upper value when initializing both handles', () =>
+    {
+        const slider = makeDouble({ min: -100, max: 0, value1: -80, value2: -20 });
+
+        expect(slider.value1).toBe(-80);
+        expect(slider.value2).toBe(-20);
+        expect(slider.slider1?.x).toBeCloseTo(35);
+        expect(slider.slider2?.x).toBeCloseTo(155);
+    });
+
+    it('positions a zero handle within a range that crosses zero', () =>
+    {
+        const slider = makeDouble({ min: -50, max: 50, value1: 0, value2: 25 });
+
+        expect(slider.slider1?.x).toBeCloseTo(95);
+        expect(slider.slider2?.x).toBeCloseTo(145);
+    });
+
     it('clamps value2 down to max', () =>
     {
         expect(makeDouble({ value1: 10, value2: 500 }).value2).toBe(100);
