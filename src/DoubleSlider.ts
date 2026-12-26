@@ -43,12 +43,13 @@ export class DoubleSlider extends SliderBase
     {
         this.validateValues();
 
-        const { value1, value2 } = this.sliderOptions;
+        // The setters clamp against the other handle, which still starts at zero.
+        this._value1 = this.sliderOptions.value1 ?? this.min;
+        this._value2 = this.sliderOptions.value2 ?? this.max;
 
-        this.updateProgress(value1, value2);
-
-        this.value2 = value2 ?? 0;
-        this.value1 = value1 ?? 0;
+        this.updateProgress();
+        this.updateSlider2();
+        this.updateSlider1();
     }
 
     protected updateProgress(value1 = this.value1, value2 = this.value2)
